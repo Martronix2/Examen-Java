@@ -18,6 +18,7 @@ public class FilamentoNylon extends MaterialImpresion {
     public double calcularCostoTotal() {
         //calcula el costo estimado segun reglas de negocio
         double costo = 18000 + (120 * getPesoEstimado());
+        //Si refuerzoFibra no es igual a "Sin refuerzo" se agrega 7000 al costo
         if (!refuerzoFibra.equals("Sin refuerzo")) {
             costo += 7000;
         }
@@ -46,11 +47,11 @@ public class FilamentoNylon extends MaterialImpresion {
     }
 
     //getters y setters
-    public int getResistenciaTermica() {
+    public Integer getResistenciaTermica() {
         return resistenciaTermica;
     }
 
-    public void setResistenciaTermica(int resistenciaTermica) {
+    public void setResistenciaTermica(Integer resistenciaTermica) {
         if (resistenciaTermica < 80 || resistenciaTermica > 180) {
             throw new ValidacionException("La resistencia térmica debe estar entre 80 y 180 °C.");
         }
