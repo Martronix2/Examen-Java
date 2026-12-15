@@ -10,4 +10,5 @@ public interface IClienteDAO {
     void insertar(Cliente cliente) throws SQLException;
     void actualizar(Cliente cliente) throws SQLException;
     void eliminar(String rut) throws SQLException;
+    boolean existeRut(String rut) throws SQLException;
 }

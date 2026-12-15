@@ -13,14 +13,14 @@ import java.util.List;
 
 public class ClienteMySQLDAO implements IClienteDAO {
 
-    //Crea una lista y le agrega la informacion obtenida de la base de datos
+    //Crea una lista y le agrega la información obtenida de la base de datos
     @Override
     public List<Cliente> listarTodos() throws SQLException {
         List<Cliente> lista = new ArrayList<>();
         //Codigo SQL que selecciona las columnas de la tabla clientes
         String sql = "SELECT rut, nombre_completo, telefono, correo FROM clientes ORDER BY nombre_completo";
-        try (Connection conn = ConexionBD.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
+        try (Connection con = ConexionBD.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql);
              //el executeQuery es quien quien ejecuta la consulta
              ResultSet rs = ps.executeQuery()) {
             //el resultsSet es quien obtiene los datos de la consulta que luego se van agregando a la lista
@@ -28,16 +28,34 @@ public class ClienteMySQLDAO implements IClienteDAO {
                 lista.add(mapearCliente(rs));
             }
         }
+        //retorna la lista creada
         return lista;
     }
+
+    @Override
+    public boolean existeRut(String rut) throws SQLException {
+        //Busca en la tabla clientes si hay un rut = al String que le ingresamos
+        String sql = "SELECT rut FROM clientes WHERE rut = ?";
+        try (Connection con = ConexionBD.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            //cambia el ? por lo que tenga el String rut para generar la consulta
+            ps.setString(1, rut);
+            try (ResultSet rs = ps.executeQuery()) {
+                //Si obtiene resultados al momento de ejecutar rs.next(); devuelve true
+                //Si no encuentra nada false
+                return rs.next();
+            }
+        }
+    }
+
 
 
     @Override
     public void insertar(Cliente cliente) throws SQLException {
         //Codigo SQL que pobla la tabla cliente
         String sql = "INSERT INTO clientes (rut, nombre_completo, telefono, correo) VALUES (?, ?, ?, ?)";
-        try (Connection conn = ConexionBD.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection con = ConexionBD.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
             /* Obtiene los datos del cliente que le hemos entregado para que utilizando los getters
                 los agregue dentro la BD reemplazando los ? */
             ps.setString(1, cliente.getRut());
@@ -55,8 +73,8 @@ public class ClienteMySQLDAO implements IClienteDAO {
     public void actualizar(Cliente cliente) throws SQLException {
         //actualiza los datos del cliente donde coinsida el rut
         String sql = "UPDATE clientes SET nombre_completo = ?, telefono = ?, correo = ? WHERE rut = ?";
-        try (Connection conn = ConexionBD.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection con = ConexionBD.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
             //Obtiene los datos a remplazar con los getters
             ps.setString(1, cliente.getNombreCompleto());
             ps.setInt(2, cliente.getNumeroTelefono());
@@ -70,8 +88,8 @@ public class ClienteMySQLDAO implements IClienteDAO {
     public void eliminar(String rut) throws SQLException {
         //elimina toda las columnas donde coinsida el rut
         String sql = "DELETE FROM clientes WHERE rut = ?";
-        try (Connection conn = ConexionBD.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection con = ConexionBD.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, rut);
         }
     }

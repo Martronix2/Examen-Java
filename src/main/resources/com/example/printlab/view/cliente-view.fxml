@@ -12,7 +12,7 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox spacing="12" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.printlab3d.controller.ClienteController">
+<VBox spacing="12" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.printlab.controller.ClienteController">
     <padding><Insets bottom="15" left="15" right="15" top="15" /></padding>
 
     <Label style="-fx-font-size: 16px; -fx-font-weight: bold;" text="Gestión de Clientes" />

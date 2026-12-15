@@ -10,7 +10,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.printlab3d.controller.MainController">
+<BorderPane xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.printlab.controller.MainController">
     <top>
         <VBox spacing="10" style="-fx-background-color: #000;">
             <padding><Insets bottom="15" left="15" right="15" top="15" /></padding>

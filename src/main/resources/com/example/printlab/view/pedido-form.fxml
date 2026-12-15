@@ -5,7 +5,7 @@
 <?import javafx.scene.layout.*?>
 
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.example.printlab3d.controller.PedidoFormController" spacing="12">
+      fx:controller="com.example.printlab.controller.PedidoFormController" spacing="12">
     <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
 
     <Label text="Datos del Pedido de Impresión" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
