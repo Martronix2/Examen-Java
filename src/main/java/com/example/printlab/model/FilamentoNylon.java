@@ -9,8 +9,6 @@ public class FilamentoNylon extends MaterialImpresion {
     public static final List<String> REFUERZOS_VALIDOS = List.of("Sin refuerzo", "Fibra de carbono", "Fibra de vidrio");
 
     private Integer resistenciaTermica;
-
-    //tipos de refuerzo utilizado
     private String refuerzoFibra;
 
     //metodos heredados
