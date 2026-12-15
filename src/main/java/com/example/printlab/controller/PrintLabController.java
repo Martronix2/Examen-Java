@@ -3,6 +3,8 @@ package com.example.printlab.controller;
 import com.example.printlab.conexion.ConexionBD;
 import com.example.printlab.exception.ValidacionException;
 import com.example.printlab.model.Cliente;
+import com.example.printlab.model.FilamentoFDM;
+import com.example.printlab.model.FilamentoNylon;
 import com.example.printlab.model.MaterialImpresion;
 
 import java.sql.Connection;
@@ -14,8 +16,8 @@ import java.util.List;
 
 public class PrintLabController {
 
-    // 1. GESTIÓN DE CLIENTES
-    // Agrega método para registrar para guardarlas en la base de dotos
+    // 1. GESTIÓN DE CLIENTES Se Agrega método registrarCliente en PrintLabController para guardar clientes en la base de datos
+
 
     public void registrarCliente(Cliente cliente) throws SQLException {
         String sql = "INSERT INTO clientes (rut, nombre_completo, numero_telefono, correo) VALUES (?, ?, ?, ?)";
@@ -30,6 +32,4 @@ public class PrintLabController {
             ps.executeUpdate();
         }
     }
-
-
 }
