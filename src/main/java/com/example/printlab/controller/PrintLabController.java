@@ -32,4 +32,25 @@ public class PrintLabController {
             ps.executeUpdate();
         }
     }
+    // se agrega otro metodo para buscar el cliente por rut
+    public Cliente buscarClientePorRut(String rut) throws SQLException {
+        String sql = "SELECT rut, nombre_completo, numero_telefono, correo FROM clientes WHERE rut = ?";
+
+        try (Connection conn = ConexionBD.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, rut);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return new Cliente(
+                            rs.getString("rut"),
+                            rs.getString("nombre_completo"),
+                            rs.getInt("numero_telefono"),
+                            rs.getString("correo")
+                    );
+                }
+            }
+        }
+        return null;
+    }
 }
