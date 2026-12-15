@@ -15,4 +15,17 @@ public class ConexionBD {
     public static Connection getConnection() throws SQLException {
         return DriverManager.getConnection(URL, USUARIO, CLAVE);
     }
+
+    //Cierra la conexion con la BD
+    public static void closeConnection(Connection conn) {
+        //Si la conexion es distinta de null intenta cerrar la conexion
+        if (conn != null) {
+            try {
+                conn.close();
+                //Si la desconexion falla arroja un mensaje por el terminal
+            } catch (SQLException e) {
+                System.out.println("Error al cerrar la conexión: " + e.getMessage());
+            }
+        }
+    }
 }
