@@ -1,5 +1,6 @@
 package com.example.printlab.controller;
 
+import com.example.printlab.Repository.ClienteRepository;
 import com.example.printlab.conexion.ConexionBD;
 import com.example.printlab.exception.ValidacionException;
 import com.example.printlab.model.Cliente;
@@ -15,10 +16,25 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class PrintLabController {
+//Llama a clienteDAO.listarTodos() y devuelve la lista completa de Cliente registrados (puede lanzar SQLException).
+    private ClienteRepository clienteRepository;
+
+    public PrintLabController() {
+    }
+
+    public PrintLabController(ClienteRepository clienteRepository) {
+        this.clienteRepository = clienteRepository;
+    }
+
+    public ClienteRepository getClienteRepository() {
+        return clienteRepository;
+    }
+
+    public void setClienteRepository(ClienteRepository clienteRepository) {
+        this.clienteRepository = clienteRepository;
+    }
 
     // 1. GESTIÓN DE CLIENTES Se Agrega método registrarCliente en PrintLabController para guardar clientes en la base de datos
-
-
     public void registrarCliente(Cliente cliente) throws SQLException {
         String sql = "INSERT INTO clientes (rut, nombre_completo, numero_telefono, correo) VALUES (?, ?, ?, ?)";
 
@@ -32,6 +48,7 @@ public class PrintLabController {
             ps.executeUpdate();
         }
     }
+
     // se agrega otro metodo para buscar el cliente por rut
     public Cliente buscarClientePorRut(String rut) throws SQLException {
         String sql = "SELECT rut, nombre_completo, numero_telefono, correo FROM clientes WHERE rut = ?";
@@ -53,11 +70,10 @@ public class PrintLabController {
         }
         return null;
     }
+
     // 2. GESTIÓN DE IMPRESIONES (POLIMORFISMO)
     // registrarImpresion(MaterialImpresion impresion): Valida que la orden y su cliente existan, ejecuta verificarViabilidadModelo()
     // para comprobar restricciones (como warping), calcula costoTotal según el material (FDM o Nylon) y guarda el registro completo en la tabla impresiones usando PreparedStatement ).
-
-
     public void registrarImpresion(MaterialImpresion impresion) throws SQLException {
         if (impresion == null || impresion.getCliente() == null) {
             throw new ValidacionException("La orden de impresión y su cliente son obligatorios.");
@@ -92,8 +108,9 @@ public class PrintLabController {
             ps.executeUpdate();
         }
     }
-      //actualizarEstadoImpresion(String codigoLote, String nuevoEstado): Verifica que el nuevo estado no esté vacío y actualiza estado_impresion
-      // en la tabla impresiones filtrando por codigo_lote. Si no modifica ninguna fila (filasAfectadas == 0), lanza una ValidacionException.
+
+    // actualizarEstadoImpresion(String codigoLote, String nuevoEstado): Verifica que el nuevo estado no esté vacío y actualiza estado_impresion
+    // en la tabla impresiones filtrando por codigo_lote. Si no modifica ninguna fila (filasAfectadas == 0), lanza una ValidacionException.
     public void actualizarEstadoImpresion(String codigoLote, String nuevoEstado) throws SQLException {
         if (nuevoEstado == null || nuevoEstado.trim().isEmpty()) {
             throw new ValidacionException("El nuevo estado no puede estar vacío.");
@@ -113,8 +130,9 @@ public class PrintLabController {
             }
         }
     }
-     // eliminarImpresion(String codigoLote): Borra de la tabla impresiones el registro cuyo codigo_lote coincida
-     // (sin espacios extra) y lanza una ValidacionException si no existía ningún lote con ese código.
+
+    // eliminarImpresion(String codigoLote): Borra de la tabla impresiones el registro cuyo codigo_lote coincida
+    // (sin espacios extra) y lanza una ValidacionException si no existía ningún lote con ese código.
     public void eliminarImpresion(String codigoLote) throws SQLException {
         String sql = "DELETE FROM impresiones WHERE codigo_lote = ?";
 
@@ -128,6 +146,7 @@ public class PrintLabController {
             }
         }
     }
+
     // Devuelve los datos listos para llenar una JTable o mostrar por consola
     public List<Object[]> listarImpresionesParaTabla() throws SQLException {
         List<Object[]> filas = new ArrayList<>();
