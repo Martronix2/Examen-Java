@@ -115,4 +115,5 @@ public abstract class MaterialImpresion implements IValidable {
         setCliente(cliente);
     }
 
+    public abstract String getTipoImpresion();
 }
