@@ -81,7 +81,7 @@ public class PrintLabController {
 
             ps.setString(1, impresion.getCodigoLote());
             ps.setString(2, impresion.getNombreProyecto());
-            ps.setString(3, impresion.getTipoImpresion()); // se agrego un metodo en material impresion
+            ps.setString(3, impresion.getTipoFilamento()); // se agrego un metodo en material impresion
             ps.setDouble(4, impresion.getPesoEstimado());
             ps.setDouble(5, impresion.getTiempoHoras());
             ps.setString(6, impresion.getEstadoImpresion() != null ? impresion.getEstadoImpresion() : "PENDIENTE");

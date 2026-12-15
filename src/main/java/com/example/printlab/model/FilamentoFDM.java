@@ -5,7 +5,7 @@ import com.example.printlab.exception.ValidacionException;
 import java.util.List;
 
 public class FilamentoFDM extends MaterialImpresion {
-    //Se crea una lista con los materiales validos para el tipo de material
+    //Se crea una lista con los materiales válidos para el tipo de material
     public static final List<String> MATERIALES_VALIDOS = List.of("PLA", "ABS", "PETG");
 
     private String tipoMaterial;
