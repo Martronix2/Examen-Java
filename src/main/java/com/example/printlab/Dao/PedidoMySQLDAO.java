@@ -155,7 +155,7 @@ public class PedidoMySQLDAO implements IPedidoDAO {
 
     @Override
     public int contarActivosPorCliente(String rutCliente) throws SQLException {
-        String sql = "SELECT COUNT(*) FROM pedidos WHERE cliente_rut = ? AND estado <> 'ENTREGADO'";
+        String sql = "SELECT COUNT(*) FROM pedidos WHERE cliente_rut = ? AND estado <> 'COMPLETADO'";
         try (Connection conn = ConexionBD.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, rutCliente);

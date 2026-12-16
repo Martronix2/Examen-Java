@@ -18,12 +18,9 @@ public class FilamentoRepository {
 
     //lista de los posibles estado de el pedido
     public static final List<String> ESTADOS = List.of(
-            "En cola de revisión",
-            "Imprimiendo",
-            "En curado/limpieza",
-            "Control de calidad",
-            "Listo",
-            "Entregado"
+            "EN_PROCESO",
+            "IMPRIMIENDO",
+            "COMPLETADO"
     );
 
     //Se crea un dao para que maneje lo que es BD
@@ -111,8 +108,8 @@ public class FilamentoRepository {
         }
 
         //Si el pedido es igual a el "Entregado" de la lista arroja la exception
-        if (pedido.getEstadoImpresion().equals(ESTADOS.get(5))) {
-            throw new ValidacionException("El pedido ya se encuentra en estado Entregado.");
+        if (pedido.getEstadoImpresion().equals(ESTADOS.get(2))) {
+            throw new ValidacionException("El pedido ya se encuentra en estado Completado.");
         }
 
         //Se obtiene el ESTADO siguiente al indiceActual para luego actualizar el Objeto y los datos
