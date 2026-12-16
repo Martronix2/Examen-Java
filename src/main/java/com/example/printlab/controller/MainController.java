@@ -3,6 +3,7 @@ package com.example.printlab.controller;
 import com.example.printlab.Dao.ClienteMySQLDAO;
 import com.example.printlab.Repository.ClienteRepository;
 import com.example.printlab.exception.ValidacionException;
+import com.example.printlab.model.MaterialImpresion;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -111,21 +112,19 @@ public class MainController {
         pedidosBase.clear();
         if (printLabController != null) {
             try {
-                List<Object[]> filas = printLabController.listarImpresionesParaTabla();
-                for (Object[] fila : filas) {
-                    if (fila.length >= 9) {
-                        pedidosBase.add(new PedidoRow(
-                                String.valueOf(fila[0]),
-                                String.valueOf(fila[1]),
-                                String.valueOf(fila[2]),
-                                String.valueOf(fila[3]),
-                                fila[4] instanceof Number n4 ? n4.doubleValue() : 0.0,
-                                fila[5] instanceof Number n5 ? n5.doubleValue() : 0.0,
-                                fila[6] instanceof Number n6 ? n6.doubleValue() : 0.0,
-                                String.valueOf(fila[7]),
-                                String.valueOf(fila[8])
-                        ));
-                    }
+                List<MaterialImpresion> pedidos = printLabController.listarPedidos();
+                for (MaterialImpresion p : pedidos) {
+                    pedidosBase.add(new PedidoRow(
+                            p.getCodigoLote(),
+                            p.getNombreProyecto(),
+                            p.getTipoFilamento(),
+                            p.getDetalleTecnico(),
+                            p.getPesoEstimado() != null ? p.getPesoEstimado() : 0.0,
+                            p.getTiempoHoras() != null ? p.getTiempoHoras() : 0.0,
+                            p.calcularCostoTotal(),
+                            p.getEstadoImpresion(),
+                            p.getCliente() != null ? p.getCliente().getNombreCompleto() : ""
+                    ));
                 }
             } catch (SQLException e) {
                 mostrarAlerta(Alert.AlertType.ERROR, "Error de base de datos", "No se pudieron cargar los pedidos: " + e.getMessage());
@@ -173,7 +172,8 @@ public class MainController {
             if (controller.isGuardadoExitoso()) {
                 cargarPedidos();
             }
-        } catch (IOException e) {
+        } catch (Exception e) {
+            e.printStackTrace();
             mostrarAlerta(
                     Alert.AlertType.ERROR,
                     "Error de navegación",
