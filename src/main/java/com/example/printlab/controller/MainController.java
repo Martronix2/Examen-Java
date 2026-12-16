@@ -1,5 +1,6 @@
 package com.example.printlab.controller;
 
+import com.example.printlab.Dao.ClienteMySQLDAO;
 import com.example.printlab.Repository.ClienteRepository;
 import com.example.printlab.exception.ValidacionException;
 import javafx.beans.property.SimpleDoubleProperty;
@@ -50,10 +51,12 @@ public class MainController {
 
     // Recibe las dependencias principales y dispara la carga inicial de pedidos.
     public void inicializar(ClienteRepository clienteRepository, PrintLabController printLabController) {
-        this.clienteRepository = clienteRepository;
+        this.clienteRepository = clienteRepository != null
+                ? clienteRepository
+                : new ClienteRepository(new ClienteMySQLDAO());
         this.printLabController = printLabController != null
                 ? printLabController
-                : new PrintLabController(clienteRepository);
+                : new PrintLabController(this.clienteRepository);
         cargarPedidos();
     }
 
@@ -142,7 +145,20 @@ public class MainController {
     // Abre el formulario modal para crear un nuevo pedido y recarga la tabla si se guardó.
     private void handleNuevoPedido() {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/example/printlab/view/pedido-form.fxml"));
+            var resource = getClass().getResource("/com/example/printlab/view/pedido-form.fxml");
+            if (resource == null) {
+                resource = getClass().getResource("/com/example/printlab3d/pedido-form.fxml");
+            }
+            if (resource == null) {
+                mostrarAlerta(
+                        Alert.AlertType.ERROR,
+                        "Archivo no encontrado",
+                        "No se encontró pedido-form.fxml en resources."
+                );
+                return;
+            }
+
+            FXMLLoader loader = new FXMLLoader(resource);
             Parent root = loader.load();
 
             PedidoFormController controller = loader.getController();
@@ -151,14 +167,18 @@ public class MainController {
             Stage stage = new Stage();
             stage.setTitle("Nuevo Pedido de Impresión");
             stage.initModality(Modality.APPLICATION_MODAL);
-            stage.setScene(new Scene(root, 460, 440));
+            stage.setScene(new Scene(root, 480, 520));
             stage.showAndWait();
 
             if (controller.isGuardadoExitoso()) {
                 cargarPedidos();
             }
         } catch (IOException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Error de navegación", "No se pudo abrir el formulario de pedido: " + e.getMessage());
+            mostrarAlerta(
+                    Alert.AlertType.ERROR,
+                    "Error de navegación",
+                    "No se pudo abrir el formulario de pedido: " + e.getMessage()
+            );
         }
     }
 
@@ -170,7 +190,6 @@ public class MainController {
             mostrarAlerta(Alert.AlertType.WARNING, "Sin selección", "Selecciona un pedido de la tabla para editar.");
             return;
         }
-        //  Abre pedido-form.fxml precargando los datos del lote seleccionado (seleccionado.codigoLote())
         mostrarAlerta(Alert.AlertType.INFORMATION, "Editar pedido", "Edición del lote " + seleccionado.codigoLote() + " pendiente de conectar.");
     }
 
