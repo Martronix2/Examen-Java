@@ -40,6 +40,14 @@ public class ClienteController {
         cargarClientes();
     }
 
+    private void validarRut(String rut) {
+        // Entre 1 y 8 dígitos, un guion y un dígito verificador (0-9 o K)
+        if (!rut.matches("^\\d{1,8}-[0-9K]$")) {
+            throw new ValidacionException(
+                    "El RUT debe tener hasta 8 números, un guion y su dígito verificador (ej: 12345678-K)."
+            );
+        }
+    }
     // Inyecta el repositorio, asegura la configuración de la tabla y recarga los clientes.
     public void inicializar(ClienteRepository repo) {
         this.clienteRepository = repo;
@@ -94,6 +102,7 @@ public class ClienteController {
 
     // Construye un objeto Cliente validado a partir de los campos del formulario.
     private Cliente construirClienteDesdeFormulario() {
+        validarRut(txtRut.getText());
         String rut = txtRut.getText() != null ? txtRut.getText().trim() : "";
         String nombre = txtNombre.getText() != null ? txtNombre.getText().trim() : "";
         String telefonoTexto = txtTelefono.getText() != null ? txtTelefono.getText().trim() : "";
