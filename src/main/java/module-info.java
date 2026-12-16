@@ -10,5 +10,9 @@ module com.example.printlab {
     opens com.example.printlab.controller to javafx.fxml;
 
     exports com.example.printlab;
-
+    exports com.example.printlab.model;
+    exports com.example.printlab.controller;
+    exports com.example.printlab.Dao;
+    exports com.example.printlab.Repository;
+    exports com.example.printlab.exception;
 }
