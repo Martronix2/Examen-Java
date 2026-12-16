@@ -7,5 +7,8 @@ module com.example.printlab {
     requires java.sql;
 
     opens com.example.printlab to javafx.fxml;
+    opens com.example.printlab.controller to javafx.fxml;
+
     exports com.example.printlab;
+
 }
