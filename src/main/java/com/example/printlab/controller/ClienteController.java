@@ -86,7 +86,9 @@ public class ClienteController {
             handleLimpiar();
             cargarClientes();
             //Si encuentra un error muestra un mensaje en popup
-        } catch (ValidacionException | SQLException e) {
+        }catch (NumberFormatException e){
+            mostrarError("El teléfono debe ser un número entero válido de 9 digitos (sin espacios ni símbolos).");
+        }catch (ValidacionException | SQLException e) {
             mostrarError(e.getMessage());
         }
     }
