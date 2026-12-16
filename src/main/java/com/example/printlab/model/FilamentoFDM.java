@@ -51,11 +51,10 @@ public class FilamentoFDM extends MaterialImpresion {
 
     //Viabilidad inventada
     @Override
-    public boolean verificarViabilidadModelo() {
+    public void verificarViabilidadModelo() {
         if ("ABS".equals(tipoMaterial) && getPesoEstimado() > 3000 && porcentajeRelleno > 80) {
             throw new ValidacionException("Viabilidad FDM: Piezas ABS > 3000g con relleno > 80% presentan riesgo alto de warping.");
         }
-        return true;
     }
 
     //sirve para consultar el tipo de filamento

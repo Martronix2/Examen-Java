@@ -27,12 +27,11 @@ public class FilamentoSLA extends MaterialImpresion {
     }
 
     @Override
-    public boolean verificarViabilidadModelo() {
+    public void verificarViabilidadModelo() {
     //Si la resolucion es menor a 35 y el peso estimado es mayor a 1500 gramos tira la exception
         if (resolucionMicras < 35 && getPesoEstimado() > 1500) {
             throw new ValidacionException("Viabilidad SLA: Resolución < 35 micras no es viable para piezas mayores a 1.500g.");
         }
-        return true;
     }
 
     //getters y setters

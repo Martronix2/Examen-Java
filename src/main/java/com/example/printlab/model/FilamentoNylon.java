@@ -25,12 +25,11 @@ public class FilamentoNylon extends MaterialImpresion {
 
 
     @Override
-    public boolean verificarViabilidadModelo() {
+    public void verificarViabilidadModelo() {
         //Cuando la resistencia termica supera los 160 y no tiene ningun refuerzo se activa
         if (resistenciaTermica > 160 && refuerzoFibra.equals("Sin refuerzo")) {
             throw new ValidacionException("Viabilidad Nylon: Resistencia > 160 °C requiere refuerzo de fibra.");
         }
-        return true;
     }
 
     @Override
