@@ -1,6 +1,5 @@
 package com.example.printlab.controller;
 
-import com.example.printlab.Dao.ClienteMySQLDAO;
 import com.example.printlab.Repository.ClienteRepository;
 import com.example.printlab.exception.ValidacionException;
 import com.example.printlab.model.Cliente;
@@ -9,176 +8,134 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 
 import java.sql.SQLException;
-import java.util.List;
-import java.util.Optional;
 
 public class ClienteController {
 
-    @FXML private TextField txtRut;
-    @FXML private TextField txtNombre;
-    @FXML private TextField txtTelefono;
-    @FXML private TextField txtCorreo;
-    @FXML private TableView<Cliente> tblClientes;
-    @FXML private TableColumn<Cliente, String> colRut;
-    @FXML private TableColumn<Cliente, String> colNombre;
-    @FXML private TableColumn<Cliente, String> colTelefono;
-    @FXML private TableColumn<Cliente, String> colCorreo;
+    @FXML
+    private TextField txtRut;
+    @FXML
+    private TextField txtNombre;
+    @FXML
+    private TextField txtTelefono;
+    @FXML
+    private TextField txtCorreo;
+    @FXML
+    private TableView<Cliente> tblClientes;
+    @FXML
+    private TableColumn<Cliente, String> colRut;
+    @FXML
+    private TableColumn<Cliente, String> colNombre;
+    @FXML
+    private TableColumn<Cliente, String> colTelefono;
+    @FXML
+    private TableColumn<Cliente, String> colCorreo;
 
     private ClienteRepository clienteRepository;
+    //Es la lista donde se muestran todos los clientes
     private final ObservableList<Cliente> clientes = FXCollections.observableArrayList();
-    private boolean tablaConfigurada = false;
 
-    // Configura la tabla al cargar el FXML e intenta cargar los clientes disponibles.
-    @FXML
-    public void initialize() {
-        configurarTablaYSeleccion();
-        cargarClientes();
-    }
-
-    // Inyecta el repositorio, asegura la configuración de la tabla y recarga los clientes.
     public void inicializar(ClienteRepository repo) {
+        //Crea una referencia para el repository
         this.clienteRepository = repo;
-        configurarTablaYSeleccion();
-        cargarClientes();
-    }
 
-    // Garantiza que exista un repositorio disponible si se abre la vista sin inyección previa.
-    private void asegurarRepositorio() {
-        if (this.clienteRepository == null) {
-            this.clienteRepository = new ClienteRepository(new com.example.printlab.Dao.ClienteMySQLDAO());
-        }
-    }
-
-    // Configura columnas, ítems y selección de la tabla una sola vez, garantizando el repositorio.
-    private void configurarTablaYSeleccion() {
-        asegurarRepositorio();
-        if (tablaConfigurada) {
-            return;
-        }
-
+        //Configura qué dato del cliente se muestra en las columnas
         colRut.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getRut()));
         colNombre.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getNombreCompleto()));
-        colTelefono.setCellValueFactory(d -> new SimpleStringProperty(String.valueOf(d.getValue().getNumeroTelefono())));
+        colTelefono.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getNumeroTelefono().toString()));
         colCorreo.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getCorreo()));
 
+        //Vincula la observable list al table view
         tblClientes.setItems(clientes);
 
+        //Carga los datos de un cliende seleccionado de la tabla en los espacios de texto
         tblClientes.getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
             if (newSel != null) {
                 txtRut.setText(newSel.getRut());
-                txtRut.setDisable(true);
+                txtRut.setDisable(true); //Bloquea el rut
                 txtNombre.setText(newSel.getNombreCompleto());
-                txtTelefono.setText(String.valueOf(newSel.getNumeroTelefono()));
+                txtTelefono.setText(newSel.getNumeroTelefono().toString());
                 txtCorreo.setText(newSel.getCorreo());
             }
         });
 
-        tablaConfigurada = true;
+        //Carga los clientes al iniciar
+        cargarClientes();
     }
 
-    // Consulta los clientes en el repositorio y actualiza la tabla.
+    //Obtiene la lista de todos los clientes de la BD a travez del repository
     private void cargarClientes() {
-        asegurarRepositorio();
         try {
-            List<Cliente> lista = clienteRepository.obtenerTodos();
-            clientes.setAll(lista);
+            clientes.setAll(clienteRepository.obtenerTodos());
+            //Si no se llega a cargar la lista salta la exception y se muestra con un popup
         } catch (SQLException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Error de base de datos", "No se pudieron cargar los clientes: " + e.getMessage());
+            mostrarError("Error al cargar clientes: " + e.getMessage());
         }
     }
 
-    // Construye un objeto Cliente validado a partir de los campos del formulario.
-    private Cliente construirClienteDesdeFormulario() {
-        String rut = txtRut.getText() != null ? txtRut.getText().trim() : "";
-        String nombre = txtNombre.getText() != null ? txtNombre.getText().trim() : "";
-        String telefonoTexto = txtTelefono.getText() != null ? txtTelefono.getText().trim() : "";
-        String correo = txtCorreo.getText() != null ? txtCorreo.getText().trim() : "";
-
-        int telefono;
-        try {
-            telefono = Integer.parseInt(telefonoTexto);
-        } catch (NumberFormatException e) {
-            throw new ValidacionException("El teléfono debe contener solo dígitos numéricos.");
-        }
-
-        return new Cliente(rut, nombre, telefono, correo);
-    }
-
-    // Registra un nuevo cliente en la base de datos y refresca la tabla.
+    //Obtiene la informacion de los textField para guardarlos con el Repository y luego carga la lista
     @FXML
     private void handleGuardar() {
-        asegurarRepositorio();
         try {
-            Cliente cliente = construirClienteDesdeFormulario();
-            clienteRepository.registrar(cliente);
-            cargarClientes();
+            Cliente c = new Cliente(txtRut.getText(), txtNombre.getText(),Integer.parseInt(txtTelefono.getText()) , txtCorreo.getText());
+            clienteRepository.registrar(c);
             handleLimpiar();
-            mostrarAlerta(Alert.AlertType.INFORMATION, "Cliente guardado", "El cliente se registró correctamente.");
-        } catch (ValidacionException e) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Validación", e.getMessage());
-        } catch (SQLException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Error de base de datos", "No se pudo guardar el cliente: " + e.getMessage());
+            cargarClientes();
+            //Si encuentra un error muestra un mensaje en popup
+        } catch (ValidacionException | SQLException e) {
+            mostrarError(e.getMessage());
         }
     }
 
-    // Actualiza los datos del cliente seleccionado en la tabla.
+    //Actualiza la informacion del cliente
     @FXML
     private void handleActualizar() {
-        asegurarRepositorio();
         try {
-            Cliente cliente = construirClienteDesdeFormulario();
-            clienteRepository.actualizar(cliente);
-            cargarClientes();
+            //Obtiene la informacion para crear un nuevo Cliente para remplazar el otro
+            Cliente c = new Cliente(txtRut.getText(), txtNombre.getText(), Integer.parseInt(txtTelefono.getText()), txtCorreo.getText());
+            //Actualiza los datos del cliente de la BD donde coinsida el rut con el Cliente c
+            clienteRepository.actualizar(c);
             handleLimpiar();
-            mostrarAlerta(Alert.AlertType.INFORMATION, "Cliente actualizado", "Los datos del cliente se actualizaron.");
-        } catch (ValidacionException e) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Validación", e.getMessage());
-        } catch (SQLException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Error de base de datos", "No se pudo actualizar el cliente: " + e.getMessage());
+            //Vuelve a cargar la lista con los clientes
+            cargarClientes();
+
+            //Si salta ValidacionException o SQLException muesta el error en un popup
+        } catch (ValidacionException | SQLException e) {
+            mostrarError(e.getMessage());
         }
     }
 
-    // Elimina el cliente seleccionado tras confirmar con el usuario.
+
+    //Elimina el cliente seleccionado
     @FXML
     private void handleEliminar() {
-        asegurarRepositorio();
-        Cliente seleccionado = tblClientes.getSelectionModel().getSelectedItem();
-        String rut = seleccionado != null ? seleccionado.getRut() : (txtRut.getText() != null ? txtRut.getText().trim() : "");
+        //Obtiene el cliente seleccionado
+        Cliente sel = tblClientes.getSelectionModel().getSelectedItem();
 
-        if (rut.isEmpty()) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Sin selección", "Selecciona un cliente de la tabla para eliminar.");
+        //Si no se selecciona nada arroja un popup de error
+        if (sel == null) {
+            mostrarError("Selecciona un cliente para eliminar.");
             return;
         }
 
-        Optional<ButtonType> confirmacion = new Alert(
-                Alert.AlertType.CONFIRMATION,
-                "¿Eliminar al cliente con RUT " + rut + "?",
-                ButtonType.YES, ButtonType.NO
-        ).showAndWait();
-
-        if (confirmacion.isEmpty() || confirmacion.get() != ButtonType.YES) {
-            return;
-        }
-
+        //intenta eliminar el cliente donde encuentre el rut seleccionado
         try {
-            clienteRepository.eliminar(rut);
-            cargarClientes();
+            clienteRepository.eliminar(sel.getRut());
+            //se limpian las casillas y cargan los clientes
             handleLimpiar();
-            mostrarAlerta(Alert.AlertType.INFORMATION, "Cliente eliminado", "El cliente fue eliminado.");
-        } catch (ValidacionException e) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Validación", e.getMessage());
+            cargarClientes();
+            //Si se intenta eliminar a un cliente que tiene pedidos asociados salta la alerta
+            //Primero hay que borrar todos los pedidos asociado para recien borrar al Cliente
         } catch (SQLException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Error de base de datos", "No se pudo eliminar el cliente: " + e.getMessage());
+            mostrarError("No se puede eliminar (puede tener pedidos asociados): " + e.getMessage());
         }
     }
 
-    // Limpia los campos del formulario, habilita nuevamente el RUT y quita la selección.
+    //limpia y activa los espacios para colocar el texto
     @FXML
     private void handleLimpiar() {
         txtRut.clear();
@@ -189,10 +146,11 @@ public class ClienteController {
         tblClientes.getSelectionModel().clearSelection();
     }
 
-    // Muestra una alerta modal con el tipo, título y mensaje indicados.
-    private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
-        Alert alert = new Alert(tipo);
-        alert.setTitle(titulo);
+    //Se crea una alerta que se puede utilizar para mostrar errores
+    private void mostrarError(String mensaje) {
+        //Alerta de error estandar
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Error");
         alert.setHeaderText(null);
         alert.setContentText(mensaje);
         alert.showAndWait();
