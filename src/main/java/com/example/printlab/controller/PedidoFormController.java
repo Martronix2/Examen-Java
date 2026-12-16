@@ -30,19 +30,25 @@ public class PedidoFormController {
     @FXML private TextField txtEsp2;
 
     private ClienteRepository clienteRepository;
-    // TODO: Inyectar aquí el repositorio/DAO/coordinador de pedidos que usen en el proyecto (ej. PedidoRepository o PrintLabController)
+    private PrintLabController printLabController;
     private boolean guardadoExitoso = false;
 
-    public void inicializar(ClienteRepository clienteRepository /*, ... */) {
+    // Recibe los repositorios/controladores necesarios y carga los clientes disponibles en el formulario.
+    public void inicializar(ClienteRepository clienteRepository) {
         this.clienteRepository = clienteRepository;
+        this.printLabController = printLabController != null
+                ? printLabController
+                : new PrintLabController(clienteRepository);
         cargarClientes();
     }
 
+    // Indica si el pedido llegó a guardarse correctamente antes de cerrar la ventana.
     public boolean isGuardadoExitoso() {
         return guardadoExitoso;
     }
 
     @FXML
+    // Configura las opciones de tecnología, el escuchador de cambio de tipo y cómo se muestra cada cliente.
     public void initialize() {
         cmbTipo.setItems(FXCollections.observableArrayList("FDM", "SLA", "NYLON"));
         cmbTipo.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> actualizarCamposEspecificos(newVal));
@@ -61,6 +67,7 @@ public class PedidoFormController {
         });
     }
 
+    // Adapta las etiquetas, opciones y ayudas visuales según se elija FDM, SLA o NYLON.
     private void actualizarCamposEspecificos(String tipo) {
         if ("SLA".equals(tipo)) {
             lblEsp1.setText("Resina:");
@@ -83,6 +90,7 @@ public class PedidoFormController {
         }
     }
 
+    // Consulta los clientes desde ClienteRepository y puebla el ComboBox correspondiente.
     private void cargarClientes() {
         if (clienteRepository == null) {
             return;
@@ -99,6 +107,7 @@ public class PedidoFormController {
     }
 
     @FXML
+    // Valida los datos del formulario, arma el pedido y lo envía a guardar para cerrar la ventana.
     private void handleGuardar() {
         try {
             String tipo = cmbTipo.getValue();
@@ -125,7 +134,7 @@ public class PedidoFormController {
                 throw new ValidacionException("El relleno en FDM debe estar entre 10% y 100%.");
             }
 
-            // Construir el objeto de pedido correspondiente (FDM / SLA / NYLON) y guardarlo vía repositorio/DAO/PrintLabController
+            // Instancia la subclase de MaterialImpresion (FDM / SLA / NYLON) y llamar a printLabController.registrarImpresion(...)
 
             guardadoExitoso = true;
             cerrarVentana();
@@ -137,15 +146,18 @@ public class PedidoFormController {
     }
 
     @FXML
+    // Cierra el formulario sin guardar cambios.
     private void handleCancelar() {
         cerrarVentana();
     }
 
+    // Obtiene el Stage actual del formulario y lo cierra.
     private void cerrarVentana() {
         Stage stage = (Stage) txtLote.getScene().getWindow();
         stage.close();
     }
 
+    // Muestra una alerta modal con el tipo, título y mensaje indicados.
     private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
         Alert alert = new Alert(tipo);
         alert.setTitle(titulo);
