@@ -1,16 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.TableColumn?>
-<?import javafx.scene.control.TableView?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
 
-<BorderPane xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.printlab.controller.MainController">
+<BorderPane xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.printlab.controller.MainController">
     <top>
         <VBox spacing="10" style="-fx-background-color: #000;">
             <padding><Insets bottom="15" left="15" right="15" top="15" /></padding>
@@ -18,7 +12,6 @@
             <HBox alignment="CENTER_LEFT" spacing="10">
                 <TextField fx:id="txtBuscar" promptText="Buscar por lote, proyecto, cliente, tipo o estado..." HBox.hgrow="ALWAYS" />
                 <Button onAction="#handleNuevoPedido" style="-fx-background-color: #2563eb; -fx-text-fill: white;" text="Nuevo Pedido" />
-                <Button onAction="#handleEditarPedido" text="Editar" />
                 <Button onAction="#handleAvanzarEstado" style="-fx-background-color: #16a34a; -fx-text-fill: white;" text="Avanzar Estado" />
                 <Button onAction="#handleEliminarPedido" style="-fx-background-color: #dc2626; -fx-text-fill: white;" text="Eliminar" />
                 <Button onAction="#handleGestionarClientes" text="Clientes" />
